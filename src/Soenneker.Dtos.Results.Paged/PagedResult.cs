@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Text.Json.Serialization;
-using System.Threading;
 using Soenneker.Attributes.PublicOpenApiObject;
 
 namespace Soenneker.Dtos.Results.Paged;
@@ -12,27 +11,11 @@ namespace Soenneker.Dtos.Results.Paged;
 [PublicOpenApiObject]
 public sealed class PagedResult<T>
 {
-    // Preserve explicit null assignments while deferring the default list until first use.
-    private static readonly List<T> _uninitialized = [];
-
     /// <summary>
     /// Items included in the current page, in the order determined by the query.
     /// </summary>
     [JsonPropertyName("items")]
-    public List<T> Items
-    {
-        get
-        {
-            List<T> current = field;
-            if (!ReferenceEquals(current, _uninitialized))
-                return current;
-
-            List<T> created = [];
-            current = Interlocked.CompareExchange(ref field, created, _uninitialized);
-            return ReferenceEquals(current, _uninitialized) ? created : current;
-        }
-        set;
-    } = _uninitialized;
+    public List<T> Items { get; set; } = [];
 
     /// <summary>
     /// Effective page-size limit used for this response, which may differ from the requested size because of server defaults or limits.
